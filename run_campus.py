@@ -21,9 +21,14 @@ def build_graph(connector_groups: Dict[str, List[str]]) -> Dict[str, List[str]]:
     Turn {connector group: [building list]} into an adjacency list: every pair of
     buildings in the same connector group is connected by an edge (undirected).
     """
-    # TODO
-    raise NotImplementedError
-
+    graph: Dict[str, List[str]] = {}
+    for group, buildings in connector_groups.items():
+        for i in range(len(buildings)):
+            for j in range(i + 1, len(buildings)):
+                b1, b2 = buildings[i], buildings[j]
+                graph.setdefault(b1, []).append(b2)
+                graph.setdefault(b2, []).append(b1)
+    return graph
 
 def has_path(graph: Dict[str, List[str]], start: str, target: str, visited: Optional[Set[str]] = None) -> bool:
     """
@@ -31,8 +36,19 @@ def has_path(graph: Dict[str, List[str]], start: str, target: str, visited: Opti
     connected at all (not necessarily the shortest way).
     Must handle start == target, and a fully exhausted search.
     """
-    # TODO
-    raise NotImplementedError
+    graph.setdefault(start, [])  # Ensure start is in the graph even if it has no edges
+    if start == target:
+        return True
+
+    visited = visited or set()
+    visited.add(start)
+
+    for neighbor in graph.get(start, []):
+        if neighbor not in visited:
+            if has_path(graph, neighbor, target, visited):
+                return True
+
+    return False
 
 
 def bfs_shortest_path(graph: Dict[str, List[str]], start: str, target: str) -> Optional[List[str]]:
@@ -47,8 +63,23 @@ def bfs_shortest_path(graph: Dict[str, List[str]], start: str, target: str) -> O
     # iterative "expand the frontier" process, not a "solve a smaller
     # version of the same problem" one, so a loop over an explicit
     # queue is the natural fit here rather than recursion.
-    # TODO
-    raise NotImplementedError
+    if start == target:
+        return [start]
+
+    queue = deque([(start, [start])])
+    visited = {start}
+
+    while queue:
+        current, path = queue.popleft()
+        for neighbor in graph.get(current, []):
+            if neighbor not in visited:
+                visited.add(neighbor)
+                new_path = path + [neighbor]
+                if neighbor == target:
+                    return new_path
+                queue.append((neighbor, new_path))
+
+    return None
 
 
 # ============================== VERIFICATION SUITE ==============================
